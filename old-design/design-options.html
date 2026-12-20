@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마블 가이드 디자인 시안 4개</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Black+Han+Sans&family=Do+Hyeon&family=Gasoek+One&family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ───────── 공통 ───────── */
+* { box-sizing: border-box; margin: 0; }
+html { word-break: keep-all; line-height: 1.6; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; padding: 0; background: none; }
+ul, ol { list-style: none; padding: 0; }
+img { display: block; }
+#stage { --bar: 5rem; min-height: 100svh; font-family: 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; }
+.scroller { overflow-x: auto; }
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wires path { fill: none; }
+:focus-visible { outline: 3px solid var(--focus, #fff); outline-offset: 3px; }
+
+#tabs {
+  position: fixed; z-index: 5; left: 50%; bottom: .9rem; translate: -50% 0;
+  display: flex; align-items: center; gap: .25rem; max-width: calc(100vw - 1.5rem);
+  padding: .35rem; border-radius: 99px; background: #fff; color: #17181c;
+  box-shadow: 0 6px 24px rgb(0 0 0 / .35);
+  font: 600 .9rem/1 'Pretendard Variable', sans-serif; white-space: nowrap;
+}
+#tabs button { min-height: 2.75rem; padding: 0 1rem; border-radius: 99px; }
+#tabs button:hover { background: #eceef2; }
+#tabs button[aria-pressed=true] { background: #17181c; color: #fff; }
+#tabs :focus-visible { outline-color: #2f6bff; }
+#tabs p { padding: 0 1rem 0 .6rem; font-weight: 500; color: #565a66; }
+
+dialog {
+  width: min(50rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); margin: auto;
+  border: 0; padding: 2rem; background: var(--d-bg); color: var(--d-ink);
+  font-family: 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif; --focus: var(--d-ink);
+}
+dialog[open] { display: grid; grid-template: 'poster title' auto 'poster body' 1fr / 16rem 1fr; gap: 1rem 2rem; }
+dialog::backdrop { background: rgb(0 0 0 / .62); }
+dialog form { position: absolute; top: .6rem; right: .6rem; }
+dialog form button { width: 2.75rem; height: 2.75rem; font-size: 1.15rem; }
+dialog > img { grid-area: poster; width: 100%; aspect-ratio: 2/3; object-fit: cover; background: var(--film); }
+dialog .title { grid-area: title; padding-right: 2rem; }
+dialog h2 { font: 400 2.3rem/1.15 var(--d-face); text-wrap: balance; }
+dialog .body { grid-area: body; display: grid; align-content: start; gap: 1rem; }
+dialog fieldset { border: 0; padding: 0; }
+dialog legend, dialog label, dialog strong { font-weight: 700; }
+dialog fieldset button { width: 2.6rem; height: 2.6rem; font-size: 1.9rem; line-height: 1; opacity: .28; }
+dialog fieldset button.on { opacity: 1; color: var(--d-star); }
+dialog input { display: block; width: 100%; margin-top: .3rem; padding: .6rem .8rem; border: 2px solid currentColor; background: transparent; font-weight: 400; }
+dialog input::placeholder { color: inherit; opacity: .7; }
+dialog .yt { justify-self: start; padding: .7rem 1.1rem; background: var(--d-btn); color: var(--d-btn-ink); font-weight: 700; text-decoration: none; }
+dialog .yt:hover { text-decoration: underline; }
+dialog .yt small { margin-left: .6rem; font-weight: 400; }
+
+/* ───────── A. 아크 리액터 ───────── */
+@property --on { syntax: '<number>'; inherits: true; initial-value: .66; }
+.a {
+  --lacquer: #5c0910; --plate: #8c101b; --gold: #e3b04b; --pale: #f7dfa6; --arc: #c9f4ff;
+  --d-bg: #4d070c; --d-ink: #f9e8c4; --d-star: #c9f4ff; --d-btn: #e3b04b; --d-btn-ink: #3a0508; --d-face: 'Do Hyeon', sans-serif;
+}
+#stage.a { display: flex; flex-direction: column; padding: 2rem 2.5rem var(--bar); background: var(--lacquer); color: var(--pale); }
+.a header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 3rem; }
+.a h1 { font: 400 clamp(2.5rem, 5.2vw, 4.9rem)/1.02 'Do Hyeon', sans-serif; color: var(--gold); letter-spacing: -.02em; }
+.a .guide { max-width: 31rem; }
+.a .key { display: flex; flex-wrap: wrap; gap: .25rem 1.4rem; margin-top: .6rem; font-size: .9rem; }
+.a .key li { display: flex; align-items: center; gap: .5rem; }
+.a .key .core { width: 1.6rem; }
+.a .scroller { flex: 1; display: grid; margin: 1.5rem -2.5rem 0; padding: 0 2.5rem; }
+.a .graph { position: relative; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; min-width: 72rem; min-height: 34rem; }
+.a .phase { margin-right: .6rem; padding: .3rem 1.1rem; background: var(--gold); color: #3a0508; font-weight: 700; font-size: .9rem;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%); z-index: 1; }
+.a .plate { grid-row: 1/-1; margin: 1rem .6rem 0 0; background: var(--plate); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 26px 100%, 0 calc(100% - 26px)); }
+.a .year { z-index: 1; padding-top: .8rem; text-align: center; font: 400 1.7rem/1 'Do Hyeon', sans-serif; color: var(--gold); }
+.a .board { position: relative; grid-area: 3 / 1 / 4 / -1; display: grid; grid-template-columns: subgrid; }
+.a .col { display: grid; grid-auto-rows: 1fr; place-items: center; }
+.a .unit { position: relative; display: grid; justify-items: center; gap: .45rem; width: 100%; transition: --on .35s; }
+.a .unit b { max-width: calc(100% - 1.9rem); padding: 0 .2rem; background: var(--plate); font-weight: 600; font-size: .9rem; line-height: 1.25; text-wrap: balance;
+  color: color-mix(in oklab, #fff5dc calc(var(--on) * 100%), #e0ab92); }
+.core { position: relative; width: 4.9rem; aspect-ratio: 1; border-radius: 50%;
+  background: #1b1012; border: 3px solid #c99a3f;
+  box-shadow: 0 0 calc(var(--on) * 34px) rgb(150 232 255 / calc(var(--on) * .85)); }
+.core::before { content: ''; position: absolute; inset: 7%; border-radius: 50%;
+  --c: color-mix(in oklab, var(--arc) calc(var(--on) * 100%), #24485a);
+  background: repeating-conic-gradient(from 5deg, var(--c) 0 26deg, transparent 26deg 36deg);
+  mask: radial-gradient(closest-side, transparent 66%, #000 68%); }
+.core::after { content: ''; position: absolute; inset: 27%; border-radius: 50%;
+  background: color-mix(in oklab, #f2fcff calc(var(--on) * 100%), #24485a);
+  box-shadow: 0 0 calc(var(--on) * 12px) var(--arc); }
+.a [data-lv=self] { --on: 1; } .a [data-lv=direct] { --on: .88; } .a [data-lv=indirect] { --on: .4; } .a [data-lv=off] { --on: .02; }
+.a [data-lv=self] .core { scale: 1.14; border-color: #ffe9ad; }
+.a [data-lv=self] .core::before { animation: turn 5s linear infinite; }
+.a .core { transition: scale .35s; }
+.a .wires path { stroke: #b07a35; stroke-width: 2; opacity: .6; transition: opacity .25s; }
+.a .wires path[data-lv=direct] { stroke: var(--arc); stroke-width: 3.5; opacity: 1; stroke-dasharray: 12 8; animation: flow .7s linear infinite; }
+.a .wires path[data-lv=indirect] { stroke: #8fd3e6; opacity: .55; stroke-dasharray: 4 8; animation: flow 1.4s linear infinite; }
+.a .wires path[data-lv=off] { opacity: .12; }
+.a .unit { animation: power .5s both; animation-delay: calc(var(--i) * 45ms); }
+@keyframes power { from { opacity: 0; --on: 0; } 60% { --on: 1; } }
+@keyframes turn { to { rotate: 360deg; } }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+dialog.a { clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px); border-top: 8px solid var(--gold); }
+
+/* ───────── B. 믹스테이프 ───────── */
+.b {
+  --space: #2f1652; --cream: #f7ead0; --orange: #f26b21; --mustard: #f6b73c; --rose: #d8345f; --teal: #43aebc;
+  --spring: linear(0, .35 8%, .9 20%, 1.12 30%, 1.07 40%, .985 55%, 1.005 72%, 1);
+  --d-bg: #f7ead0; --d-ink: #2f1652; --d-star: #c94a0c; --d-btn: #2f1652; --d-btn-ink: #f7ead0; --d-face: 'Bagel Fat One', sans-serif;
+}
+#stage.b { position: relative; overflow: hidden; display: flex; flex-direction: column; padding-bottom: var(--bar); background: var(--space); color: var(--cream); }
+.b .band { position: absolute; top: 0; right: min(0px, calc((100vw - 1440px) * .6)); width: 1100px; height: calc(100% - var(--bar) - 4.2rem); pointer-events: none; }
+.b .band path { fill: none; stroke-width: 27; }
+.b header { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2.5rem; padding: 2rem 3rem 0; }
+.b h1 { font: 400 clamp(2.7rem, 5.4vw, 5.2rem)/1.05 'Bagel Fat One', sans-serif; letter-spacing: -.02em; }
+.b .list { height: 9.4rem; margin-top: 1rem; }
+.b .list p { max-width: min(33rem, 36vw); }
+.b .list h2 { font-size: 1rem; font-weight: 700; color: var(--mustard); }
+.b .list ol { display: grid; grid-template-rows: repeat(6, auto); grid-auto-flow: column; justify-content: start; gap: 0 1.6rem; margin-top: .25rem; font-size: clamp(.78rem, .97vw, .88rem); line-height: 1.32rem; counter-reset: t; }
+.b .list li { counter-increment: t; }
+.b .list li::before { content: counter(t) '. '; font-variant-numeric: tabular-nums; }
+.b .list li.direct { font-weight: 800; color: #fff; }
+.b .cassette { position: relative; width: clamp(19rem, 30vw, 27rem); aspect-ratio: 1.58; padding: 4.2%; border-radius: 16px; background: #22252d; box-shadow: 0 18px 0 -6px rgb(0 0 0 / .28); rotate: -3deg; }
+.b .label { display: flex; flex-direction: column; height: 84%; padding: 4% 6% 0; border-radius: 8px; background: var(--cream); color: #23272f; overflow: hidden; }
+.b .label b { flex: none; height: 2.3em; display: grid; align-items: center; font: 400 clamp(1.6rem, 2.6vw, 2.3rem)/1 'Nanum Pen Script', cursive; border-bottom: 2px solid #b9ab8d; white-space: nowrap; }
+.b .label i { flex: 1; margin: 5% -7% 0; background: linear-gradient(var(--orange) 0 33%, var(--mustard) 33% 66%, var(--rose) 66%); }
+.b .window { position: absolute; left: 27%; right: 27%; top: 45%; height: 25%; display: flex; justify-content: space-between; align-items: center; padding: 0 4%; border-radius: 99px; background: #22252d; }
+.b .reel { height: 74%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#22252d 0 18deg, transparent 18deg 60deg), radial-gradient(closest-side, #22252d 36%, var(--cream) 38%); }
+.b .playing .reel { animation: turn 2.2s linear infinite; }
+.b .feet { position: absolute; bottom: 0; left: 18%; right: 18%; height: 13%; background: #343844; clip-path: polygon(5% 0, 95% 0, 100% 100%, 0 100%); }
+.b .scroller { position: relative; margin-top: auto; padding: 4.2rem 2rem 0; overflow-y: hidden; }
+.b .shelf { --w: clamp(2.5rem, calc((100vw - 21rem) / 23), 3.7rem); display: flex; gap: 1.7rem; width: max-content; margin: 0 auto; }
+.b .years { position: relative; display: flex; gap: 1.1rem; border-bottom: 16px solid #a85a24; }
+.b .sec:not(:last-child) .years::after { content: ''; position: absolute; left: 100%; bottom: -16px; width: 1.75rem; height: 16px; background: #a85a24; }
+.b .tapes { display: flex; gap: 4px; }
+.b .tape { --up: 0px; --tilt: 0deg; position: relative; width: var(--w); height: 18.5rem; display: flex; flex-direction: column; align-items: center; padding: .55rem 0; border-radius: 4px 4px 0 0;
+  background: var(--film); box-shadow: inset -5px 0 rgb(0 0 0 / .18), inset 3px 0 rgb(255 255 255 / .16);
+  translate: 0 calc(var(--up) * -1); rotate: var(--tilt); transform-origin: 50% 100%;
+  transition: translate .6s var(--spring), rotate .6s var(--spring), filter .25s; animation: drop .6s var(--spring) both; animation-delay: calc(var(--i) * 28ms); }
+.b .tape b { flex: 1; min-height: 0; width: 72%; display: grid; place-items: center; background: var(--cream); color: #23272f; border-radius: 2px;
+  writing-mode: vertical-rl; font: 400 1.5rem/1 'Nanum Pen Script', cursive; white-space: nowrap; }
+.b .tape.long b { font-size: 1.22rem; }
+.b .tape small { padding-top: .45rem; font-weight: 800; font-size: .8rem; line-height: 1; color: #fff; }
+.b .tape[data-lv=self] { --up: 3.6rem; --tilt: -3deg; z-index: 2; }
+.b .tape[data-lv=direct] { --up: 2rem; }
+.b .tape[data-lv=indirect] { --up: .75rem; filter: brightness(.82); }
+.b .tape[data-lv=off] { filter: brightness(.34) saturate(.5); }
+.b .yr { text-align: center; font: 400 1.25rem/1 'Bagel Fat One', sans-serif; }
+.b .under { display: flex; gap: 1.1rem; padding-top: .55rem; }
+.b .sec > p { margin-top: .3rem; font-weight: 600; font-size: .88rem; color: var(--mustard); }
+@keyframes drop { from { translate: 0 -120%; opacity: 0; } }
+dialog.b { border-radius: 10px; border-left: 20px solid; border-image: linear-gradient(var(--orange) 0 25%, var(--mustard) 25% 50%, var(--rose) 50% 75%, var(--teal) 75%) 1; }
+
+/* ───────── C. 방패 ───────── */
+.c {
+  --red: #b5222b; --paper: #f1ebdf; --navy: #16305c; --steel: #c9cdd2; --focus: #16305c;
+  --d-bg: #f1ebdf; --d-ink: #16305c; --d-star: #b5222b; --d-btn: #b5222b; --d-btn-ink: #fff; --d-face: 'Black Han Sans', sans-serif;
+}
+#stage.c { font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', sans-serif; background: var(--navy); }
+.c .flag { position: relative; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(13.5rem, 1fr)) auto auto;
+  min-width: 70rem; min-height: 100svh; background: linear-gradient(90deg, var(--red) 50%, var(--paper) 50%) 0 0 / calc(200% / 11) 100%; }
+.c .canton { grid-area: 1 / 1 / 2 / 9; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 0 2.5rem; background: var(--navy); color: #fff; }
+.c h1 { position: relative; font: 400 clamp(3rem, 4.9vw, 5.2rem)/1.05 'Black Han Sans', sans-serif; }
+.c .canton p { position: relative; max-width: 34rem; margin-top: .7rem; }
+.c .shield { position: absolute; right: -3rem; top: 50%; width: 27rem; aspect-ratio: 1; margin-top: -13.5rem; transition: rotate .9s cubic-bezier(.2, .8, .2, 1); }
+.c .wires { z-index: 1; }
+.c .wires path { stroke: transparent; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.c .wires path[data-lv=direct], .c .wires path[data-lv=indirect] { stroke: var(--navy); stroke-width: 6; stroke-dashoffset: 0; transition: stroke-dashoffset .45s ease-out; }
+.c .wires path[data-lv=indirect] { stroke-width: 2.5; }
+.c .wires .halo[data-lv=direct] { stroke: var(--paper); stroke-width: 11; }
+.c .wires .halo[data-lv=indirect] { stroke: var(--paper); stroke-width: 6; }
+.c .cell { z-index: 2; align-self: center; justify-self: center; width: 84%; display: grid; gap: .45rem; text-align: center; background: var(--red); }
+.c .cell.even { background: var(--paper); }
+.c .print, .c .cell b { transition: opacity .25s; }
+.c .print { position: relative; isolation: isolate; aspect-ratio: 1/1.12; overflow: hidden; background: var(--navy); outline: 4px solid var(--paper); box-shadow: 0 0 0 6px var(--navy); margin: 6px; }
+.c .print img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; filter: grayscale(1) contrast(1.5) brightness(1.3); mix-blend-mode: screen; transition: filter .25s; }
+.c .print::after { content: ''; position: absolute; inset: 0; background: var(--paper); mix-blend-mode: multiply; }
+.c .cell b { font: 400 1.12rem/1.12 'Black Han Sans', sans-serif; text-wrap: balance; color: #fff; }
+.c .even b, .c .yr.even { color: var(--navy); }
+.c .cell[data-lv=self] .print { background: none; box-shadow: 0 0 0 9px var(--navy); }
+.c .cell[data-lv=self] .print img { filter: none; mix-blend-mode: normal; }
+.c .cell[data-lv=self] .print::after { display: none; }
+.c .cell[data-lv=direct] .print::before { content: '★'; position: absolute; z-index: 1; right: .3rem; top: -.1rem; font-size: 1.7rem; line-height: 1.4; color: var(--red); }
+.c .cell[data-lv=indirect] .print { opacity: .6; } .c .cell[data-lv=off] > * { opacity: .16; }
+.c .yr { padding: .1rem 0 .4rem; text-align: center; font: 400 2.5rem/1 'Black Han Sans', sans-serif; color: #fff; }
+.c .phase { padding: .55rem 0 var(--bar) 1.2rem; background: var(--navy); color: #fff; font-weight: 700; }
+.c .cell { animation: stamp .35s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(var(--i) * 35ms); }
+@keyframes stamp { from { scale: 1.25; opacity: 0; } }
+dialog.c { border-top: 14px solid var(--red); box-shadow: inset 0 10px 0 #fff, inset 0 24px 0 var(--navy); padding-top: 3.4rem; font-family: 'IBM Plex Sans KR', sans-serif; }
+dialog.c form { top: 1.6rem; }
+
+/* ───────── D. 오프닝 ───────── */
+.d { --d-bg: var(--film); --d-ink: #fff; --d-star: #ffd65c; --d-btn: #fff; --d-btn-ink: #15161a; --d-face: 'Pretendard Variable', sans-serif; }
+dialog.d h2 { font-weight: 800; letter-spacing: -.03em; }
+#stage.d { --flood: #fff; --ink: #15161a; --focus: var(--ink); padding: 1.6rem 2.5rem var(--bar); background: var(--flood); color: var(--ink); transition: background-color .45s, color .3s; }
+#stage.d.lit { --ink: #fff; }
+.d h1 svg { display: block; width: 100%; max-height: 34svh; }
+.d h1 text { font: 400 150px 'Gasoek One', sans-serif; }
+.d .reel-move { animation: pan 70s linear infinite; }
+.d .solo { opacity: 0; transition: opacity .35s; } .d.lit .solo { opacity: 1; }
+.d .say { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.4rem; min-height: 3.6rem; padding-top: .9rem; }
+.d .say strong { font-size: 1.5rem; line-height: 1.3; font-weight: 800; letter-spacing: -.02em; }
+.d .scroller { margin: 0 -2.5rem; padding: 0 2.5rem; }
+.d .board { position: relative; display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); min-width: 66rem; padding-bottom: .8rem; }
+.d .head { display: flex; align-items: baseline; gap: .5rem; margin-bottom: .7rem; padding: .35rem 0; border-top: 3px solid var(--ink); font-weight: 800; font-size: 1.15rem; transition: border-color .3s; }
+.d .head small { font-weight: 600; font-size: .8rem; white-space: nowrap; }
+.d .col { display: grid; justify-items: start; align-content: start; gap: .7rem; }
+.d .shot { position: relative; width: min(78%, calc((100svh - 34rem) / 3 * .68)); min-width: 4.9rem; aspect-ratio: 2/3; transition: opacity .3s, scale .45s cubic-bezier(.2, .9, .3, 1.3); animation: rise .5s both; animation-delay: calc(var(--i) * 30ms); }
+.d .shot img { width: 100%; height: 100%; object-fit: cover; background: var(--film); }
+.d .shot[data-lv=self] { scale: 1.16; z-index: 2; box-shadow: 0 0 0 3px #fff; }
+.d .shot[data-lv=direct] { box-shadow: 0 0 0 3px #fff; }
+.d .shot[data-lv=indirect] { opacity: .6; } .d .shot[data-lv=off] { opacity: .13; }
+.d .wires path { stroke: #fff; opacity: 0; transition: opacity .25s; }
+.d .wires path[data-lv=direct] { opacity: 1; stroke-width: 3; } .d .wires path[data-lv=indirect] { opacity: .4; stroke-width: 1.5; }
+@keyframes pan { to { transform: translateX(var(--loop)); } }
+@keyframes rise { from { opacity: 0; translate: 0 24px; } }
+
+@media (max-width: 56rem) {
+  #tabs p { display: none; } #tabs button { padding: 0 .8rem; }
+  #stage.a { padding: 1.5rem 1.25rem var(--bar); } .a .scroller { margin: 1.25rem -1.25rem 0; padding: 0 1.25rem; }
+  .b header { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 1.25rem 0; gap: 1rem; }
+  .b .cassette { order: -1; width: min(15rem, 70vw); justify-self: center; } .b h1 { font-size: 2.4rem; }
+  .b .band { right: 0; } .b .list { height: auto; min-height: 8rem; } .b .list p { max-width: none; } .b .list ol { font-size: .88rem; } .b .scroller { padding-top: 3.6rem; } .b .list ol { grid-template-rows: none; grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .b .shelf { margin: 0; }
+  #stage.d { padding: 1.25rem 1.25rem var(--bar); } .d .scroller { margin: 0 -1.25rem; padding: 0 1.25rem; } .d h1 svg { max-height: none; }
+  .c .canton { padding: 0 1.25rem; } .c .canton h1 { font-size: clamp(2rem, 8.6vw, 3rem); } .c .canton p { max-width: calc(100vw - 2.5rem); }
+  dialog { padding: 1.4rem; } dialog[open] { grid-template: 'poster title' auto 'body body' auto / 7rem 1fr; gap: 1rem; } dialog h2 { font-size: 1.6rem; }
+}
+@media (max-width: 26rem) { #tabs button { padding: 0 .65rem; font-size: .82rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<nav id="tabs" aria-label="디자인 시안"></nav>
+<script>
+// 나중에 점검할 값
+//   before: 먼저 볼 영화의 id (직접 선행작만. 그보다 앞선 영화는 levels()가 계산)
+//   video, channel: 유튜브 요약 영상 주소의 끝 11자리와 채널 이름
+// credits는 쿠키 영상 수, poster는 영어 위키백과 이미지 경로
+const films = [
+  {
+    id: 1, phase: 1, year: 2008, title: '아이언맨', runtime: 126, credits: 1,
+    before: [],
+    video: '2pvZ55wzWE0', channel: '영화의신',
+    poster: '0/02/Iron_Man_%282008_film%29_poster.jpg',
+    summary: '억만장자 무기 개발자 토니 스타크가 무장 단체에 납치된다. 살아서 나가기 위해 만든 강철 슈트가 그의 인생을 바꿔 놓는다.',
+  },
+  {
+    id: 2, phase: 1, year: 2008, title: '인크레더블 헐크', runtime: 112, credits: 0,
+    before: [],
+    video: 'HbEvxiOZ70Y', channel: '영화의신',
+    poster: 'f/f0/The_Incredible_Hulk_%28film%29_poster.jpg',
+    summary: '실험 사고 이후 분노하면 헐크로 변하는 브루스 배너. 치료법을 찾으며 숨어 지내지만, 그 힘을 무기로 쓰려는 군대가 뒤를 쫓는다.',
+  },
+  {
+    id: 3, phase: 1, year: 2010, title: '아이언맨 2', runtime: 124, credits: 1,
+    before: [1],
+    video: 'FEd05IrdRhE', channel: '영화의신',
+    poster: 'e/ed/Iron_Man_2_poster.jpg',
+    summary: '세계가 주목하는 영웅이 된 토니에게 정부는 슈트를 내놓으라 하고, 몸에도 이상이 생긴다. 그때 스타크 가문에 원한을 품은 적이 나타난다.',
+  },
+  {
+    id: 4, phase: 1, year: 2011, title: '토르: 천둥의 신', runtime: 115, credits: 1,
+    before: [],
+    video: 'BEgp3-aayTs', channel: '영화의신',
+    poster: '9/95/Thor_%28film%29_poster.jpg',
+    summary: '오만함 때문에 힘을 잃고 지구로 쫓겨난 천둥의 신 토르. 망치 묠니르를 다시 들 자격을 찾는 사이, 고향 아스가르드에서는 음모가 자란다.',
+  },
+  {
+    id: 5, phase: 1, year: 2011, title: '퍼스트 어벤져', runtime: 124, credits: 1,
+    before: [],
+    video: '9aTHCW-lwhQ', channel: '영화의신',
+    poster: '3/37/Captain_America_The_First_Avenger_poster.jpg',
+    summary: '몸이 약해 번번이 입대를 거절당하던 스티브 로저스가 슈퍼 솔져 실험에 자원한다. 캡틴 아메리카가 된 그는 비밀 조직 히드라에 맞선다.',
+  },
+  {
+    id: 6, phase: 1, year: 2012, title: '어벤져스', runtime: 143, credits: 2,
+    before: [1, 4, 5],
+    video: 'D_xdgONRULM', channel: '영화의신',
+    poster: '8/8a/The_Avengers_%282012_film%29_poster.jpg',
+    summary: '로키가 강력한 에너지원 테서랙트를 훔쳐 지구를 노린다. 닉 퓨리는 성격도 힘도 제각각인 영웅들을 한 팀으로 모은다.',
+  },
+  {
+    id: 7, phase: 2, year: 2013, title: '아이언맨 3', runtime: 130, credits: 1,
+    before: [3, 6],
+    video: 'gKNN2qGNMno', channel: '눈감고 몰아보기',
+    poster: '1/19/Iron_Man_3_poster.jpg',
+    summary: '큰 싸움을 겪은 뒤 불안에 시달리는 토니 앞에 테러리스트 만다린이 나타난다. 모든 것을 잃은 그는 슈트 없이 다시 일어서야 한다.',
+  },
+  {
+    id: 8, phase: 2, year: 2013, title: '토르: 다크 월드', runtime: 112, credits: 2,
+    before: [4, 6],
+    video: 'ET_3gV6krv4', channel: '영화의신',
+    poster: '7/7f/Thor_The_Dark_World_poster.jpg',
+    summary: '우주를 어둠으로 되돌리려는 다크 엘프 말레키스가 깨어난다. 토르는 제인을 지키기 위해 믿을 수 없는 동생 로키와 손을 잡는다.',
+  },
+  {
+    id: 9, phase: 2, year: 2014, title: '캡틴 아메리카: 윈터 솔져', runtime: 136, credits: 2,
+    before: [5, 6],
+    video: 'lLKacbdgqqA', channel: '영화의신',
+    poster: '9/9e/Captain_America_The_Winter_Soldier_poster.jpg',
+    summary: '쉴드에서 일하던 캡틴이 조직 안의 수상한 움직임을 알아챈다. 누구도 믿을 수 없는 상황에서 정체불명의 암살자 윈터 솔져가 그를 노린다.',
+  },
+  {
+    id: 10, phase: 2, year: 2014, title: '가디언즈 오브 갤럭시', runtime: 122, credits: 2,
+    before: [],
+    video: '223EMpTMYqg', channel: '영화의신',
+    poster: '3/33/Guardians_of_the_Galaxy_%28film%29_poster.jpg',
+    summary: '우주를 떠도는 좀도둑 피터 퀼이 훔친 오브 하나 때문에 쫓기는 신세가 된다. 감옥에서 만난 말썽꾼 넷과 얼떨결에 은하를 구하러 나선다.',
+  },
+  {
+    id: 11, phase: 2, year: 2015, title: '어벤져스: 에이지 오브 울트론', runtime: 141, credits: 1,
+    before: [6, 9],
+    video: '-v0Bpvhh64w', channel: '엔스Ens',
+    poster: 'f/ff/Avengers_Age_of_Ultron_poster.jpg',
+    summary: '토니가 평화를 위해 만들던 인공지능 울트론이 인류를 위협으로 판단한다. 어벤져스는 스스로 만든 적과 싸우며 서로에 대한 믿음까지 시험받는다.',
+  },
+  {
+    id: 12, phase: 2, year: 2015, title: '앤트맨', runtime: 117, credits: 2,
+    before: [],
+    video: 'y3CaPCYGMNw', channel: '눈감고 몰아보기',
+    poster: '1/12/Ant-Man_%28film%29_poster.jpg',
+    summary: '좀도둑 출신 스콧 랭이 몸을 개미만큼 줄이는 슈트를 손에 넣는다. 딸에게 떳떳한 아빠가 되기 위해 세상을 구할 절도 작전에 뛰어든다.',
+  },
+  {
+    id: 13, phase: 3, year: 2016, title: '캡틴 아메리카: 시빌 워', runtime: 147, credits: 2,
+    before: [9, 11, 12],
+    video: '1FJU71MEWYA', channel: '눈감고 몰아보기',
+    poster: '5/53/Captain_America_Civil_War_poster.jpg',
+    summary: '어벤져스를 정부가 관리해야 한다는 협정을 두고 팀의 의견이 갈린다. 캡틴의 옛 동료가 테러범으로 지목되자 캡틴과 아이언맨은 서로 맞선다.',
+  },
+  {
+    id: 14, phase: 3, year: 2016, title: '닥터 스트레인지', runtime: 115, credits: 2,
+    before: [],
+    video: 'IccC6XYGHWg', channel: '엔터무비',
+    poster: 'a/a1/Doctor_Strange_%282016_film%29_poster.jpg',
+    summary: '교통사고로 손을 제대로 쓸 수 없게 된 천재 외과의사 스티븐 스트레인지. 치료법을 찾아간 네팔에서 마법과 다른 차원의 세계를 만난다.',
+  },
+  {
+    id: 15, phase: 3, year: 2017, title: '가디언즈 오브 갤럭시 VOL. 2', runtime: 137, credits: 5,
+    before: [10],
+    video: 'RbnRL0CAR40', channel: '눈감고 몰아보기',
+    poster: '3/32/Guardians_of_the_Galaxy_Vol._2_poster.jpg',
+    summary: '은하의 영웅이 된 가디언즈 앞에 피터의 아버지라는 남자가 나타난다. 피터가 출생의 비밀에 다가갈수록 팀은 흔들린다.',
+  },
+  {
+    id: 16, phase: 3, year: 2017, title: '스파이더맨: 홈커밍', runtime: 133, credits: 2,
+    before: [13],
+    video: '8fRVsSCrAuc', channel: '엔스Ens',
+    poster: 'f/f9/Spider-Man_Homecoming_poster.jpg',
+    summary: '어벤져스가 되고 싶은 고등학생 피터 파커. 외계 기술로 무기를 만들어 파는 벌처를 혼자 막으려다 점점 큰 위험에 빠진다.',
+  },
+  {
+    id: 17, phase: 3, year: 2017, title: '토르: 라그나로크', runtime: 130, credits: 2,
+    before: [8, 11],
+    video: 'nzH6yMEdApk', channel: '눈감고 몰아보기',
+    poster: '7/7d/Thor_Ragnarok_poster.jpg',
+    summary: '죽음의 여신 헬라가 돌아와 아스가르드를 차지한다. 낯선 행성의 검투장에 떨어진 토르는 고향을 구할 팀을 꾸린다.',
+  },
+  {
+    id: 18, phase: 3, year: 2018, title: '블랙 팬서', runtime: 134, credits: 2,
+    before: [13],
+    video: 'q8xso8HOdB0', channel: '눈감고 몰아보기',
+    poster: 'd/d6/Black_Panther_%28film%29_poster.jpg',
+    summary: '와칸다의 새 왕이 된 티찰라. 왕좌를 노리는 킬몽거가 나타나면서 나라가 숨겨 온 과거와 마주한다.',
+  },
+  {
+    id: 19, phase: 3, year: 2018, title: '어벤져스: 인피니티 워', runtime: 149, credits: 1,
+    before: [13, 14, 15, 17, 18],
+    video: '5AYwZ-LtHq4', channel: '엔스Ens',
+    poster: '4/4d/Avengers_Infinity_War_poster.jpg',
+    summary: '타노스가 우주의 절반을 없애기 위해 인피니티 스톤 여섯 개를 모은다. 흩어진 어벤져스와 가디언즈가 그를 막기 위해 나선다.',
+  },
+  {
+    id: 20, phase: 3, year: 2018, title: '앤트맨과 와스프', runtime: 118, credits: 2,
+    before: [12, 13],
+    video: '30rSmh_ohN4', channel: '무비시선',
+    poster: '2/2c/Ant-Man_and_the_Wasp_poster.jpg',
+    summary: '가택 연금 중인 스콧에게 행크 핌과 호프가 찾아온다. 양자 영역에 갇힌 호프의 어머니를 구하려는 이들 앞에 벽을 통과하는 고스트가 나타난다.',
+  },
+  {
+    id: 21, phase: 3, year: 2019, title: '캡틴 마블', runtime: 124, credits: 2,
+    before: [],
+    video: 'JijhCClajPw', channel: '무비썸TV',
+    poster: '4/4e/Captain_Marvel_%28film%29_poster.jpg',
+    summary: '크리 제국의 전사 비어스가 지구에 떨어진다. 젊은 닉 퓨리와 함께 외계 종족 스크럴을 쫓으며 잃어버린 기억을 되찾아 간다.',
+  },
+  {
+    id: 22, phase: 3, year: 2019, title: '어벤져스: 엔드게임', runtime: 181, credits: 0,
+    before: [19, 20, 21],
+    video: 'mfH2g5NZejw', channel: '엔스Ens',
+    poster: '0/0d/Avengers_Endgame_poster.jpg',
+    summary: '〈인피니티 워〉에서 이어지는 이야기. 어벤져스는 모든 것을 되돌리기 위한 마지막 작전에 나선다.',
+  },
+  {
+    id: 23, phase: 3, year: 2019, title: '스파이더맨: 파 프롬 홈', runtime: 129, credits: 2,
+    before: [16, 22],
+    video: 'aa3BTJ9uJak', channel: '엔스Ens',
+    poster: 'b/bd/Spider-Man_Far_From_Home_poster.jpg',
+    summary: '피터가 친구들과 유럽으로 수학여행을 떠난다. 쉬고 싶은 마음과 달리 거대한 괴물들이 나타나고, 새로운 영웅 미스테리오를 만난다.',
+  },
+]
+
+// 선택한 영화까지의 단계: { [id]: 0 본인, 1 직접 선행작, 2 이상 간접 선행작 }. 없는 id는 무관
+function levels(id) {
+  const found = { [id]: 0 }
+  const queue = [id]
+  for (const current of queue) {
+    for (const prev of films.find(f => f.id === current).before) {
+      if (prev in found) continue
+      found[prev] = found[current] + 1
+      queue.push(prev)
+    }
+  }
+  return found
+}
+
+
+const POSTERS = 'https://upload.wikimedia.org/wikipedia/en/'
+// 포스터를 보고 고른 영화별 색. 흰 글자가 읽히는 밝기로 맞췄다
+const COLORS = ['#9e1b1e','#4a6138','#93660f','#2c4f73','#80552a','#1f5f7c','#8f3d22','#41605f','#56616b','#87367f','#44548a','#b3141b',
+  '#3a3f4a','#a35f0a','#c02c5f','#1d6fae','#0b7a80','#343781','#b1481a','#c8371c','#234a9c','#54309a','#a02733']
+films.forEach((f, i) => { f.color = COLORS[i]; f.src = POSTERS + f.poster })
+
+const years = [...new Set(films.map(f => f.year))]
+const columns = years.map(y => films.filter(f => f.year === y))
+const phases = [1, 2, 3].map(p => ({ phase: p, cols: columns.filter(c => c[0].phase === p) }))
+const byId = id => films[id - 1]
+const i = f => `--i:${f.id};--film:${f.color}`
+
+const DESIGNS = {
+  a: {
+    name: '아크 리액터', from: '〈아이언맨〉의 붉은 슈트와 가슴의 빛',
+    html: () => `
+      <header>
+        <h1>내가 좋아했던<br>마블은 이런 거였다</h1>
+        <div class="guide">
+          <p>이거 보기 전에 뭐 봐야 해? 리액터에 마우스를 올리면 먼저 볼 영화로 전원이 이어지고, 누르면 포스터와 줄거리가 나옵니다.</p>
+          <ul class="key">
+            <li data-lv="direct"><span class="core"></span>바로 전에 볼 영화</li>
+            <li data-lv="indirect"><span class="core"></span>그보다 먼저 볼 영화</li>
+            <li data-lv="off"><span class="core"></span>안 봐도 되는 영화</li>
+          </ul>
+        </div>
+      </header>
+      <div class="scroller"><div class="graph">
+        ${phases.map((p, n) => `<span class="plate" style="grid-column:${[1, 5, 8][n]} / span ${p.cols.length}"></span><p class="phase" style="grid-area:1 / ${[1, 5, 8][n]} / 2 / span ${p.cols.length}">페이즈 ${p.phase}</p>`).join('')}
+        ${years.map((y, x) => `<h2 class="year" style="grid-area:2 / ${x + 1}">${y}</h2>`).join('')}
+        <div class="board"><svg class="wires" aria-hidden="true"></svg>
+          ${columns.map(c => `<div class="col">${c.map(f => `<button class="unit" data-id="${f.id}" style="${i(f)}"><span class="core"></span><b>${f.title}</b></button>`).join('')}</div>`).join('')}
+        </div>
+      </div></div>`,
+    anchor: '.core',
+    // 회로처럼 꺾이는 선: 도착 열 바로 앞에서 세로로 이동한다
+    wire([x1, y1], [x2, y2], col, from) {
+      if (Math.abs(x1 - x2) < 1 || Math.abs(y1 - y2) < 1) return `M${x1} ${y1}L${x2} ${y2}`
+      const gx = x2 - col / 2 + ((from % 3) - 1) * 7, s = Math.sign(y2 - y1), c = Math.min(10, Math.abs(y2 - y1) / 2)
+      return `M${x1} ${y1}H${gx - c}L${gx} ${y1 + s * c}V${y2 - s * c}L${gx + c} ${y2}H${x2}`
+    },
+  },
+  b: {
+    name: '믹스테이프', from: '〈가디언즈 오브 갤럭시〉의 끝내주는 노래 모음집',
+    html: () => `
+      <svg class="band" aria-hidden="true">
+        ${['#f26b21', '#f6b73c', '#f7ead0', '#43aebc', '#d8345f'].map((c, n) => `<path stroke="${c}" d="M1100 ${70 + n * 27}H${560}A${300 - n * 27} ${300 - n * 27} 0 0 0 ${260 + n * 27} 370V2000"/>`).join('')}
+      </svg>
+      <header>
+        <div><h1>내가 좋아했던<br>마블은 이런 거였다</h1><div class="list" aria-live="polite"></div></div>
+        <div class="cassette" aria-hidden="true"><div class="label"><b></b><i></i></div><div class="window"><span class="reel"></span><span class="reel"></span></div><div class="feet"></div></div>
+      </header>
+      <div class="scroller"><div class="shelf">
+        ${phases.map(p => `<section class="sec"><div class="years">${p.cols.map(c => `<div class="tapes">${c.map(f => `<button class="tape ${f.title.length > 13 ? 'long' : ''}" data-id="${f.id}" style="${i(f)}"><b>${f.title}</b><small>${f.id}</small></button>`).join('')}</div>`).join('')}</div>
+          <div class="under">${p.cols.map(c => `<h2 class="yr" style="width:calc(var(--w) * ${c.length} + ${(c.length - 1) * 4}px)">${c[0].year}</h2>`).join('')}</div><p>페이즈 ${p.phase}</p></section>`).join('')}
+      </div></div>`,
+    light(id, lit) {
+      const q = s => stage.querySelector(s)
+      q('.cassette').classList.toggle('playing', !!id)
+      q('.label b').textContent = id ? byId(id).title : '내가 좋아했던 마블 Vol. 1'
+      const before = id ? films.filter(f => lit[f.id] > 0) : []
+      const min = before.reduce((s, f) => s + f.runtime, 0)
+      q('.list').innerHTML = !id
+        ? '<p>이거 보기 전에 뭐 봐야 해? 테이프에 마우스를 올리면 먼저 볼 영화가 함께 튀어나오고, 누르면 포스터와 줄거리가 나옵니다. 높이 올라온 테이프일수록 꼭 보고 넘어가야 할 영화입니다.</p>'
+        : !before.length ? `<h2>${byId(id).title}</h2><p>먼저 볼 영화가 없습니다. 바로 봐도 됩니다.</p>`
+        : `<h2>이 순서로 ${before.length}편, 모두 ${Math.floor(min / 60)}시간 ${min % 60}분</h2><ol>${before.map(f => `<li class="${lit[f.id] === 1 ? 'direct' : ''}">${f.title}</li>`).join('')}</ol>`
+    },
+  },
+  c: {
+    name: '방패', from: '〈퍼스트 어벤져〉의 1940년대 모병 포스터',
+    html: () => `
+      <div class="scroller"><div class="flag board">
+        <header class="canton">
+          <svg class="shield" viewBox="-100 -100 200 200" aria-hidden="true">
+            <circle r="100" fill="#b5222b"/><circle r="80" fill="#e6e8ea"/><circle r="60" fill="#b5222b"/><circle r="40" fill="#2a5596"/>
+            <path fill="#fff" d="${Array.from({ length: 10 }, (_, n) => { const r = n % 2 ? 15 : 39, t = n * Math.PI / 5 - Math.PI / 2; return `${n ? 'L' : 'M'}${(r * Math.cos(t)).toFixed(2)} ${(r * Math.sin(t)).toFixed(2)}` }).join('')}Z"/>
+          </svg>
+          <h1>내가 좋아했던<br>마블은 이런 거였다</h1>
+          <p>이거 보기 전에 뭐 봐야 해? 포스터에 마우스를 올리면 먼저 볼 영화만 남고, 별은 바로 전에 볼 영화입니다.</p>
+        </header>
+        <svg class="wires" aria-hidden="true"></svg>
+        ${columns.map((c, x) => c.map((f, y) => `<button class="cell ${x % 2 ? 'even' : ''}" data-id="${f.id}" style="${i(f)};grid-column:${x + 1};grid-row:${c.length === 1 ? '2 / 4' : 4 - c.length + y}"><span class="print"><img src="${f.src}" alt=""></span><b>${f.title}</b></button>`).join('')).join('')}
+        ${years.map((y, x) => `<h2 class="yr ${x % 2 ? 'even' : ''}" style="grid-area:4/${x + 1}">${y}</h2>`).join('')}
+        ${phases.map(p => `<p class="phase" style="grid-row:5;grid-column:span ${p.cols.length}">${'★'.repeat(p.phase)} 페이즈 ${p.phase}</p>`).join('')}
+      </div></div>`,
+    anchor: '.print', halo: true,
+    wire: ([x1, y1], [x2, y2]) => `M${x1} ${y1}L${x2} ${y2}`,
+    light(id) { stage.querySelector('.shield').style.rotate = id ? `${id * 72}deg` : '' },
+  },
+  d: {
+    name: '오프닝', from: '글자 속에 영화가 흐르던 마블 스튜디오 로고',
+    html() {
+      const narrow = innerWidth < 640
+      const lines = narrow ? ['내가', '좋아했던', '마블은', '이런 거였다'] : ['내가 좋아했던', '마블은 이런 거였다']
+      const w = narrow ? 780 : 1360, h = lines.length * 155 + 5, tile = 210, tall = tile * 1.48
+      const reel = (list, y) => list.map((f, n) => `<image href="${f.src}" x="${n * tile}" y="${y}" width="${tile + 1}" height="${tall}" preserveAspectRatio="xMidYMid slice"/>`).join('')
+      const rows = Math.ceil(h / tall)
+      return `
+      <h1><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="내가 좋아했던 마블은 이런 거였다" preserveAspectRatio="xMinYMid meet">
+        <clipPath id="words">${lines.map((l, n) => `<text x="-6" y="${132 + n * 155}">${l}</text>`).join('')}</clipPath>
+        <g clip-path="url(#words)"><rect width="${w}" height="${h}" fill="#b3141b"/>
+          <g class="reel-move" style="--loop:${-tile * 23}px">${Array.from({ length: rows }, (_, r) => { const s = [...films.slice(r * 9), ...films.slice(0, r * 9)]; return reel([...s, ...s.slice(0, 8)], r * tall) }).join('')}</g>
+          <g class="solo"></g></g>
+      </svg></h1>
+      <p class="say" aria-live="polite"></p>
+      <div class="scroller"><div class="board"><svg class="wires" aria-hidden="true"></svg>
+        ${columns.map((c, x) => `<div class="col"><h2 class="head" style="width:100%">${c[0].year}${x === 0 || columns[x - 1][0].phase !== c[0].phase ? `<small>페이즈 ${c[0].phase}</small>` : ''}</h2>
+          ${c.map(f => `<button class="shot" data-id="${f.id}" style="${i(f)}"><img src="${f.src}" alt="${f.title}"></button>`).join('')}</div>`).join('')}
+      </div></div>`
+    },
+    anchor: 'img',
+    wire([x1, y1], [x2, y2]) { const m = (x1 + x2) / 2; return `M${x1} ${y1}C${m} ${y1} ${m} ${y2} ${x2} ${y2}` },
+    light(id, lit) {
+      stage.classList.toggle('lit', !!id)
+      const say = stage.querySelector('.say')
+      if (!id) {
+        stage.style.removeProperty('--flood')
+        say.innerHTML = '<strong>이거 보기 전에 뭐 봐야 해?</strong><span>포스터에 마우스를 올리면 그 영화의 색이 켜지고, 먼저 볼 영화만 남습니다.</span>'
+        return
+      }
+      const f = byId(id), direct = f.before.map(b => byId(b).title), rest = Object.values(lit).filter(n => n > 1).length
+      stage.style.setProperty('--flood', f.color)
+      stage.querySelector('.solo').innerHTML = Array.from({ length: 21 }, (_, n) => `<image href="${f.src}" x="${(n % 7) * 210}" y="${Math.floor(n / 7) * 311}" width="211" height="311" preserveAspectRatio="xMidYMid slice"/>`).join('')
+      say.innerHTML = `<strong>${f.title}</strong><span>${direct.length ? `바로 전에 ${direct.join(', ')}${rest ? `. 그보다 먼저 ${rest}편` : ''}` : '먼저 볼 영화가 없습니다. 바로 봐도 됩니다.'}</span>`
+    },
+  },
+}
+
+const stage = document.getElementById('stage'), tabs = document.getElementById('tabs')
+const notes = {} // 시안이라 저장하지 않는다. 실제 웹의 기록과도 섞이지 않는다
+let key, timer
+
+function drawWires() {
+  const { wire, anchor, halo } = DESIGNS[key], svg = stage.querySelector('.wires')
+  if (!svg) return
+  const o = svg.getBoundingClientRect(), at = {}
+  stage.querySelectorAll('[data-id]').forEach(el => {
+    const r = el.querySelector(anchor).getBoundingClientRect()
+    at[el.dataset.id] = [r.x + r.width / 2 - o.x, r.y + r.height / 2 - o.y]
+  })
+  svg.innerHTML = films.flatMap(f => f.before.map(b => {
+    const d = wire(at[b], at[f.id], o.width / 11, b), p = c => `<path class="${c}" data-to="${f.id}" d="${d}" ${halo ? 'pathLength="1"' : ''}/>`
+    return (halo ? p('halo') : '') + p('')
+  })).join('')
+}
+
+function light(id) {
+  clearTimeout(timer)
+  const lit = id && levels(id)
+  const mark = (el, lv) => { if (lit) el.dataset.lv = lv; else delete el.dataset.lv }
+  stage.querySelectorAll('[data-id]').forEach(el => { const n = lit?.[el.dataset.id]; mark(el, n === undefined ? 'off' : n === 0 ? 'self' : n === 1 ? 'direct' : 'indirect') })
+  stage.querySelectorAll('.wires path').forEach(el => { const n = lit?.[el.dataset.to]; mark(el, n === undefined ? 'off' : n === 0 ? 'direct' : 'indirect') })
+  DESIGNS[key].light?.(id, lit)
+}
+
+function show(k) {
+  key = k
+  stage.className = k
+  stage.removeAttribute('style')
+  stage.innerHTML = DESIGNS[k].html()
+  tabs.innerHTML = Object.entries(DESIGNS).map(([id, d]) => `<button data-k="${id}" aria-pressed="${id === k}">${id.toUpperCase()} ${d.name}</button>`).join('') + `<p>${DESIGNS[k].from}</p>`
+  history.replaceState(null, '', '#' + k)
+  scrollTo(0, 0)
+  drawWires()
+  light(null)
+}
+
+function open(f) {
+  const n = notes[f.id] ??= { score: 0, review: '' }, before = f.before.map(b => byId(b).title)
+  const dlg = document.createElement('dialog')
+  dlg.className = key
+  dlg.setAttribute('closedby', 'any')
+  dlg.setAttribute('aria-labelledby', 'film-title')
+  dlg.style.setProperty('--film', f.color)
+  dlg.innerHTML = `
+    <form method="dialog"><button aria-label="닫기">✕</button></form>
+    <img src="${f.src}" alt="${f.title} 포스터">
+    <div class="title"><h2 id="film-title">${f.title}</h2><p>${f.year}년 개봉, ${f.runtime}분, 쿠키 영상 ${f.credits ? f.credits + '개' : '없음'}</p></div>
+    <div class="body"><p>${f.summary}</p>
+      <p><strong>먼저 볼 영화</strong> ${before.length ? before.join(', ') : '없음. 바로 봐도 됩니다.'}</p>
+      <fieldset><legend>나의 점수</legend>${[1, 2, 3, 4, 5].map(s => `<button type="button" data-s="${s}" aria-label="${s}점">★</button>`).join('')}</fieldset>
+      <label>나의 한줄평<input maxlength="100" placeholder="보고 난 느낌을 한 줄로 적어 보세요"></label>
+      <a class="yt" href="https://www.youtube.com/watch?v=${f.video}" target="_blank" rel="noreferrer">유튜브 요약 보기<small>${f.channel}, 결말 포함</small></a></div>`
+  const stars = () => dlg.querySelectorAll('[data-s]').forEach(b => { b.classList.toggle('on', b.dataset.s <= n.score); b.setAttribute('aria-pressed', +b.dataset.s === n.score) })
+  const input = dlg.querySelector('input')
+  input.value = n.review
+  input.oninput = () => { n.review = input.value }
+  dlg.onclick = e => { const s = +e.target.dataset.s; if (s) { n.score = s === n.score ? 0 : s; stars() } }
+  dlg.onclose = () => dlg.remove()
+  stars()
+  document.body.append(dlg)
+  dlg.showModal()
+}
+
+const filmAt = e => +e.target.closest?.('[data-id]')?.dataset.id || null
+stage.onmouseover = e => { const id = filmAt(e); clearTimeout(timer); if (id) light(id) }
+stage.onmouseout = e => { if (filmAt(e)) timer = setTimeout(() => !document.querySelector('dialog[open]') && light(null), 90) }
+stage.addEventListener('focusin', e => e.target.matches(':focus-visible') && light(filmAt(e)))
+stage.addEventListener('focusout', () => { timer = setTimeout(() => !document.querySelector('dialog[open]') && light(null), 90) })
+stage.onclick = e => { const id = filmAt(e); if (id) { light(id); open(byId(id)) } }
+tabs.onclick = e => { const k = e.target.closest('button')?.dataset.k; if (k) show(k) }
+onkeydown = e => { const k = 'abcd'['1234'.indexOf(e.key)]; if (k && e.key.length === 1 && !document.querySelector('dialog[open]')) show(k) }
+new ResizeObserver(() => key && (drawWires(), light(null))).observe(stage)
+document.fonts.ready.then(() => key && (drawWires(), light(null)))
+show(DESIGNS[location.hash.slice(1)] ? location.hash.slice(1) : 'a')
+</script>
+</body>
+</html>

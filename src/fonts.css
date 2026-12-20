@@ -1,0 +1,40 @@
+/* 영화 제목 글꼴. 모두 눈누(noonnu.cc)에서 웹사이트 탑재가 허용된 것만 골랐다. 수정이 금지된 글꼴이 있어 원본 파일을 그대로 쓴다 */
+
+/* 태나다체: 각지고 두꺼운 기계 느낌 */
+@font-face { font-family: 'Tenada'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2210-2@1.0/Tenada.woff2'); font-display: swap; }
+
+/* 가석체: 덩어리처럼 꽉 찬 글자 */
+@font-face { font-family: 'Gasoek One'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_JAMO@1.0/GasoekOne-Regular.woff2'); font-display: swap; }
+
+/* 넥슨 워헤이븐: 칼로 깎은 듯한 중세 느낌 */
+@font-face { font-family: 'Warhaven'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2312-1@1.0/WarhavenB.woff2'); font-display: swap; }
+
+/* 기후위기-한글: 옆으로 넓은 복고풍 */
+@font-face { font-family: 'Climate Crisis'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2212@1.0/ClimateCrisisKR-1979.woff2'); font-display: swap; }
+
+/* MBC1961굴림: 옛날 포스터 글씨 */
+@font-face { font-family: 'MBC Gulim'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-01@1.0/MBC1961GulimM.woff2'); font-display: swap; }
+
+/* 강한육군: 군대에서 쓰는 글자 */
+@font-face { font-family: 'ROK Army'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2103_01@1.0/강한육군-Bold.woff'); font-display: swap; }
+
+/* KBO 다이아고딕: 모서리를 깎은 단단한 글자 */
+@font-face { font-family: 'KBO Dia Gothic'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2304-2@1.0/KBO-Dia-Gothic_bold.woff'); font-display: swap; }
+
+/* Rix이누아리두리네: 70년대 음반 같은 글자 */
+@font-face { font-family: 'Rix Inoo Ari Duri'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2207-01@1.0/RixInooAriDuriR.woff2'); font-display: swap; }
+
+/* 도현체: 자로 잰 듯 좁고 반듯한 글자 */
+@font-face { font-family: 'BM Dohyeon'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMDOHYEON.woff'); font-display: swap; }
+
+/* 우아한 세리프: 굵기 차이가 큰 장식 글자 */
+@font-face { font-family: 'Grace Serif'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2604-1@1.0/GraceSerif-Bold.woff2'); font-display: swap; }
+
+/* 레코체: 네모나고 넓은 글자 */
+@font-face { font-family: 'Recipekorea'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.0/Recipekorea.woff'); font-display: swap; }
+
+/* 파셜산스: 면을 잘라 낸 기하학 글자 */
+@font-face { font-family: 'Partial Sans'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2307-1@1.0/PartialSansKR-Regular.woff2'); font-display: swap; }
+
+/* 사천항공체: 비행기처럼 기울어 나아가는 글자 */
+@font-face { font-family: 'Sacheon Aviation'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2506-1@1.0/SacheonHangGong-Regular.woff2'); font-display: swap; }
