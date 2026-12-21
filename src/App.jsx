@@ -158,9 +158,7 @@ function Review({ note }) {
       {note.score > 0 && (
         <div>
           <strong>점수</strong>
-          <p className="stars" role="img" aria-label={`5점 만점에 ${note.score}점`}>
-            {[1, 2, 3, 4, 5].map(n => <span key={n} className={n <= note.score ? 'on' : ''}>★</span>)}
-          </p>
+          <p className="stars" role="img" aria-label={`5점 만점에 ${note.score}점`} style={{ '--score': note.score }} />
         </div>
       )}
       {note.review && (
@@ -193,21 +191,19 @@ function Edit({ film, note, saveFailed, onSave }) {
 
   return (
     <>
-      <fieldset className="stars">
-        <legend>점수</legend>
-        {[1, 2, 3, 4, 5].map(n => (
-          <button
-            key={n}
-            type="button"
-            className={n <= score ? 'on' : ''}
-            aria-label={`${n}점`}
-            aria-pressed={n === score}
-            onClick={() => onSave({ score: n === score ? 0 : n })}
-          >
-            ★
-          </button>
-        ))}
-      </fieldset>
+      <div>
+        <strong>점수</strong> {score}점
+        <span className="stars" style={{ '--score': score }}>
+          <input
+            type="range"
+            max="5"
+            step="0.5"
+            value={score}
+            aria-label="점수"
+            onChange={e => onSave({ score: e.target.valueAsNumber })}
+          />
+        </span>
+      </div>
       <label>
         한줄평
         <input

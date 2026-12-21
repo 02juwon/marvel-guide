@@ -163,8 +163,21 @@ dialog h2 { margin-bottom: 0.3rem; font-size: 2.3rem; }
 
 fieldset { border: 0; padding: 0; }
 legend, label, strong { font-weight: 700; }
-.stars button, .stars span { display: inline-block; width: 2.6rem; height: 2.6rem; color: #555c6d; font-size: 1.8rem; line-height: 2.6rem; text-align: left; }
-.stars .on { color: var(--gold); }
+/* 별 5개를 --score만큼 왼쪽부터 칠한다. 0.5점은 별 반 개 */
+.stars { position: relative; display: block; width: 5em; height: 1em; font-size: 2.4rem; }
+.stars::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--gold) calc(var(--score) * 1em), #555c6d 0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'/%3E%3C/svg%3E") 0 0 / 1em;
+  forced-color-adjust: none;
+}
+/* 별 위에 겹친 투명한 조절 막대. 별의 왼쪽 반은 0.5점, 오른쪽 반은 1점이 되도록 별 반의반 개만큼 왼쪽으로 민다 */
+.stars input { position: absolute; top: 0; left: -0.75em; width: 6em; height: 1em; margin: 0; appearance: none; opacity: 0; cursor: pointer; }
+.stars input::-webkit-slider-thumb { width: 1em; height: 1em; appearance: none; pointer-events: none; }
+.stars input::-moz-range-thumb { box-sizing: border-box; width: 1em; }
+.stars:has(:focus-visible) { outline: 3px solid #fff; outline-offset: 4px; }
 
 label input {
   display: block;

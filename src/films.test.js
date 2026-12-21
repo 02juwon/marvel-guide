@@ -45,7 +45,8 @@ test('notes.json의 점수, 한줄평, 유튜브 링크 형식이 맞다', () =>
   const notes = JSON.parse(readFileSync(new URL('./notes.json', import.meta.url), 'utf8'))
   for (const [id, note] of Object.entries(notes)) {
     assert.ok(films.some(f => f.id === +id), id)
-    assert.ok([0, 1, 2, 3, 4, 5].includes(note.score ?? 0), id)
+    const score = note.score ?? 0
+    assert.ok(score >= 0 && score <= 5 && Number.isInteger(score * 2), id)
     assert.ok((note.review ?? '').length <= 100, id)
     if (note.video) assert.match(note.video, /^[\w-]{11}$/, id)
   }
