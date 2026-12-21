@@ -29,6 +29,9 @@ function edgePath({ from, to }) {
   return `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`
 }
 
+// 마우스를 올릴 수 없는 기기(휴대폰, 태블릿). App.css의 .info와 같은 조건이다
+const noHover = matchMedia('(hover: none)')
+
 const cardLight = level =>
   level === undefined ? 'off' : level === 0 ? 'self' : level === 1 ? 'direct' : 'indirect'
 
@@ -62,7 +65,7 @@ export default function App() {
   function close() {
     setOpened(null)
     // 마우스가 없는 기기는 창을 닫은 뒤에 먼저 볼 영화를 확인한다
-    if (matchMedia('(hover: none)').matches) hover(opened)
+    if (noHover.matches) hover(opened)
   }
 
   function saveNote(id, change) {
@@ -74,7 +77,8 @@ export default function App() {
   }
 
   return (
-    <main>
+    // 휴대폰에서는 카드 바깥을 누르면 고른 영화가 풀린다
+    <main onClick={e => e.target.closest('.card, dialog') || hover(null)}>
       <div className="stills" aria-hidden="true">
         {films.map(f => (
           <img key={f.id} className={`${f.id === (active ?? COVER) ? 'on' : ''} ${f.full ? 'full' : ''}`} style={{ objectPosition: f.x }} src={`${STILLS}${f.still}.jpg`} alt="" />
@@ -111,22 +115,30 @@ export default function App() {
                 {column[0].phase !== columns[i - 1]?.[0].phase && <small>페이즈 {column[0].phase}</small>}
               </h2>
               {column.map(f => (
-                <button
+                // 휴대폰은 탭할 때도 mouseenter를 흉내 내므로, 터치를 가려낼 수 있는 pointer 이벤트를 쓴다
+                <div
                   key={f.id}
                   className={`card ${lit ? cardLight(lit[f.id]) : ''}`}
-                  onMouseEnter={() => hover(f.id)}
-                  onMouseLeave={() => hover(null)}
+                  onPointerEnter={e => e.pointerType !== 'touch' && hover(f.id)}
+                  onPointerLeave={e => e.pointerType !== 'touch' && hover(null)}
                   onFocus={e => e.target.matches(':focus-visible') && hover(f.id)}
                   onBlur={() => hover(null)}
-                  onClick={() => setOpened(f.id)}
                 >
-                  <img src={POSTERS + f.poster} alt={f.title} />
-                </button>
+                  <button onClick={() => (noHover.matches && hovered !== f.id ? hover(f.id) : setOpened(f.id))}>
+                    <img src={POSTERS + f.poster} alt={f.title} />
+                  </button>
+                  <button className="info" aria-label={`${f.title} 상세 정보`} onClick={() => setOpened(f.id)} />
+                </div>
               ))}
             </section>
           ))}
         </div>
       </div>
+
+      <p className="legend">
+        {film?.before.length > 0 && <span className="direct">직접 연관</span>}
+        {film?.related.length > 0 && <span className="indirect">간접 연관</span>}
+      </p>
 
       {opened && (
         <Detail
