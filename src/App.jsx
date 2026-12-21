@@ -8,7 +8,6 @@ const GUIDE = ''
 
 const POSTERS = 'https://upload.wikimedia.org/wikipedia/en/'
 const STILLS = 'https://i.ytimg.com/vi/'
-const COVER = 6 // 아무것도 고르지 않았을 때 배경에 깔리는 영화: 〈어벤져스〉
 
 const years = [...new Set(films.map(f => f.year))]
 const columns = years.map(year => films.filter(f => f.year === year))
@@ -81,11 +80,11 @@ export default function App() {
     <main onClick={e => e.target.closest('.card, dialog') || hover(null)}>
       <div className="stills" aria-hidden="true">
         {films.map(f => (
-          <img key={f.id} className={`${f.id === (active ?? COVER) ? 'on' : ''} ${f.full ? 'full' : ''}`} style={{ objectPosition: f.x }} src={`${STILLS}${f.still}.jpg`} alt="" />
+          <img key={f.id} className={`${f.id === active ? 'on' : ''} ${f.full ? 'full' : ''}`} style={{ objectPosition: f.x }} src={`${STILLS}${f.still}.jpg`} alt="" />
         ))}
       </div>
 
-      <header>
+      <header className={film ? '' : 'cover'}>
         {TITLE && <h1 className={film ? 'sr-only' : ''}>{TITLE}</h1>}
         {film ? (
           <p className="headline" style={{ fontFamily: film.font }}>{film.title}</p>
@@ -134,6 +133,7 @@ export default function App() {
       </div>
 
       <p className="legend">
+        {!film && <small>팬이 만든 비공식 사이트입니다</small>}
         {film?.before.length > 0 && <span className="direct">직접 연관</span>}
         {film?.related.length > 0 && <span className="indirect">간접 연관</span>}
       </p>
