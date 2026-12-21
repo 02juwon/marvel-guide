@@ -29,7 +29,7 @@ function edgePath({ from, to }) {
   return `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`
 }
 
-// 마우스를 올릴 수 없는 기기(휴대폰, 태블릿). App.css의 .info와 같은 조건이다
+// 마우스를 올릴 수 없는 기기(휴대폰, 태블릿)
 const noHover = matchMedia('(hover: none)')
 
 const cardLight = level =>
@@ -116,19 +116,17 @@ export default function App() {
               </h2>
               {column.map(f => (
                 // 휴대폰은 탭할 때도 mouseenter를 흉내 내므로, 터치를 가려낼 수 있는 pointer 이벤트를 쓴다
-                <div
+                <button
                   key={f.id}
                   className={`card ${lit ? cardLight(lit[f.id]) : ''}`}
                   onPointerEnter={e => e.pointerType !== 'touch' && hover(f.id)}
                   onPointerLeave={e => e.pointerType !== 'touch' && hover(null)}
                   onFocus={e => e.target.matches(':focus-visible') && hover(f.id)}
                   onBlur={() => hover(null)}
+                  onClick={() => (noHover.matches && hovered !== f.id ? hover(f.id) : setOpened(f.id))}
                 >
-                  <button onClick={() => (noHover.matches && hovered !== f.id ? hover(f.id) : setOpened(f.id))}>
-                    <img src={POSTERS + f.poster} alt={f.title} />
-                  </button>
-                  <button className="info" aria-label={`${f.title} 상세 정보`} onClick={() => setOpened(f.id)} />
-                </div>
+                  <img src={POSTERS + f.poster} alt={f.title} />
+                </button>
               ))}
             </section>
           ))}
